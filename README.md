@@ -63,7 +63,7 @@ qa_chain = RetrievalQA.from_chain_type(
 ## 🚀 Getting Started
 
 ### 1. Clone the Repository
-git clone [https://github.com/ananexa/pdf-study-assistant.git](https://github.com/ananexa/pdf-study-assistant.git)
+git clone https://github.com/ananexa/pdf-study-assistant.git
 cd pdf-study-assistant
 ### 2. Install Dependencies
 pip install -r requirements.txt
