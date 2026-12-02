@@ -1,38 +1,74 @@
-# 📚 PDF Study Assistant (RAG Chatbot)
+# 📚 Bilingual RAG PDF Study Assistant
 
-یک دستیار هوشمند مطالعه اسناد بر پایه معماری RAG (Retrieval-Augmented Generation) که به کاربران اجازه می‌دهد فایل‌های PDF (جزوه‌های درسی، مقالات یا مستندات) را آپلود کرده و به زبان فارسی یا انگلیسی از محتوای آن‌ها سوال بپرسند.
+A bilingual (Persian / English) Retrieval-Augmented Generation (RAG) chatbot built with Python, LangChain, FAISS, Groq API, and Streamlit. Users can upload any PDF document and ask context-grounded questions directly from its content.
 
-## 📸 پیش‌نمایش برنامه
+![Demo Screenshot](demo.png)
 
-![تصویر محیط برنامه](demo.png)
+---
 
-## ✨ ویژگی‌ها
-- پرسش‌وپاسخ دقیق بر اساس متن: پاسخ‌دهی صرفاً مبتنی بر محتوای فایل آپلودشده برای جلوگیری از توهم مدل (Hallucination).
-- پشتیبانی از زبان فارسی و انگلیسی: استفاده از مدل Embedding چندزبانه برای درک عمیق متون فارسی.
-- رابط کاربری ساده و تعاملی: پیاده‌سازی شده با Streamlit برای آپلود سریع فایل و چت لحظه‌ای.
+## ✨ Key Features
+- Bilingual Support: Seamlessly processes and answers questions in both Persian (فارسی) and English.
+- Context-Grounded Answers: Minimizes LLM hallucinations by strictly answering based on retrieved document chunks.
+- Fast Vector Retrieval: Uses FAISS with multilingual Hugging Face embeddings for rapid semantic search.
+- Interactive Web UI: Clean, responsive interface built with Streamlit.
 
-## 🛠️ تکنولوژی‌ها و ابزارهای استفاده‌شده
-- Python
-- LangChain (LCEL): مدیریت زنجیره پردازش و بازیابی اطلاعات
-- مدل زبانی (LLM) و بردارساز: استفاده از Groq API با مدل openai/gpt-oss-20b و مدل بردارساز چندزبانه Hugging Face (paraphrase-multilingual-MiniLM-L12-v2)
-- پایگاه داده برداری (Vector Store): استفاده از FAISS برای جستجوی معنایی سریع و سبک روی اسناد
-- Streamlit: رابط کاربری تحت وب
+---
 
-## 🚀 راهنمای نصب و اجرا
+## 🛠️ Tech Stack
+- Language: Python
+- Orchestration: LangChain
+- Embeddings: Hugging Face (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)
+- Vector Store: FAISS
+- LLM Inference: Groq API (openai/gpt-oss-20b)
+- Frontend UI: Streamlit
 
-1. کلون کردن مخزن:
-   `bash
-   git clone https://github.com/ananexa/pdf-study-assistant.git
+---
 
+## 📂 Project Structure
 
-   python -m venv venv
-# ویندوز:
-venv\Scripts\activate
-# مک و لینوکس:
-source venv/bin/activate
+pdf-study-assistant/
+├── app.py              # Streamlit web interface & chat state management
+├── rag_engine.py       # PDF loading, chunking, FAISS indexing & Groq QA chain
+├── requirements.txt    # Project dependencies
+├── demo.png            # Application UI preview
+└── .env.example        # Environment variable template
+---
 
+## 🧠 How the RAG Pipeline Works (rag_engine.py)
+
+Below is the core architecture showing how documents are embedded into FAISS and queried using Groq:
+
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_community.vectorstores import FAISS
+from langchain_groq import ChatGroq
+from langchain.chains import RetrievalQA
+
+# 1. Initialize Multilingual Embeddings (Supports Persian & English)
+embeddings = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+)
+
+# 2. Build FAISS Vector Store from Document Chunks
+vectorstore = FAISS.from_documents(documents, embeddings)
+
+# 3. Configure Groq LLM & Retrieval Chain
+llm = ChatGroq(model_name="openai/gpt-oss-20b", temperature=0.2)
+qa_chain = RetrievalQA.from_chain_type(
+    llm=llm,
+    chain_type="stuff",
+    retriever=vectorstore.as_retriever(search_kwargs={"k": 3}),
+)
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+git clone [https://github.com/ananexa/pdf-study-assistant.git](https://github.com/ananexa/pdf-study-assistant.git)
+cd pdf-study-assistant
+### 2. Install Dependencies
 pip install -r requirements.txt
-
-GROQ_API_KEY="your_groq_api_key_here"
-
+### 3. Configure Environment Variables
+Create a .env file in the root directory and add your Groq API key:
+GROQ_API_KEY=your_groq_api_key_here
+### 4. Run the Application
 streamlit run app.py
